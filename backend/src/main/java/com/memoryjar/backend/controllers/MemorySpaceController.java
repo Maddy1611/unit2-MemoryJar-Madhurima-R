@@ -20,5 +20,14 @@ public class MemorySpaceController {
     public MemorySpaceController(MemorySpaceRepository memorySpaceRepository) {
         this.memorySpaceRepository = memorySpaceRepository;
     }
+@GetMapping
+    public List<MemorySpace> getAllMemorySpaces() {
+        return memorySpaceRepository.findAll();
+    }
+
+    @GetMapping("/{id}")
+    public MemorySpace getMemorySpaceById(@PathVariable Long id) {
+        return memorySpaceRepository.findById(id).orElse(null);
+    }
 
 }
