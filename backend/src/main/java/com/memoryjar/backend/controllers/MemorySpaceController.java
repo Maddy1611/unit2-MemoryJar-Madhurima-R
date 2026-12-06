@@ -1,4 +1,5 @@
 package com.memoryjar.backend.controllers;
+import com.memoryjar.backend.models.MemoryDetails;
 import com.memoryjar.backend.models.MemorySpace;
 import com.memoryjar.backend.repositories.MemorySpaceRepository;
 
@@ -29,5 +30,12 @@ public class MemorySpaceController {
     public MemorySpace getMemorySpaceById(@PathVariable Long id) {
         return memorySpaceRepository.findById(id).orElse(null);
     }
+
+    @PostMapping
+    public MemorySpace createMemorySpace(@RequestBody MemorySpace memorySpace) {
+        return memorySpaceRepository.save(memorySpace);
+    }
+
+    
 
 }
