@@ -21,7 +21,8 @@ public class MemorySpaceController {
     public MemorySpaceController(MemorySpaceRepository memorySpaceRepository) {
         this.memorySpaceRepository = memorySpaceRepository;
     }
-@GetMapping
+
+    @GetMapping
     public List<MemorySpace> getAllMemorySpaces() {
         return memorySpaceRepository.findAll();
     }
@@ -36,6 +37,14 @@ public class MemorySpaceController {
         return memorySpaceRepository.save(memorySpace);
     }
 
+    @PutMapping("/{id}")
+    public MemorySpace updateMemorySpace(
+            @PathVariable Long id,
+            @RequestBody MemorySpace memorySpace) {
+        MemorySpace existingMemorySpace = memorySpaceRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("MemorySpace not found with id: " + id));
+        memorySpace.setId(existingMemorySpace.getId());
+        return memorySpaceRepository.save(memorySpace);
+    }
     
-
 }
