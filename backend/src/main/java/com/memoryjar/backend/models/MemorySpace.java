@@ -17,4 +17,11 @@ public class MemorySpace {
 
     public MemorySpace() {
     }
+
+    public MemorySpace(Long id, String name, String description, LocalDate createdAt) {
+        this.id = id;
+        this.name = name;
+        this.description = description;
+        this.createdAt = createdAt;
+    }
 }
