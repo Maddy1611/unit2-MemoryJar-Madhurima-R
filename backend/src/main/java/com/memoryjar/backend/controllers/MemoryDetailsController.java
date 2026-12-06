@@ -30,5 +30,7 @@ public class MemoryDetailsController {
     }
 
     @PostMapping
-    
+    public MemoryDetails createMemoryDetails(@RequestBody MemoryDetails memoryDetails){
+        return memoryDetailsRepository.save(memoryDetails);
+    }
 }
