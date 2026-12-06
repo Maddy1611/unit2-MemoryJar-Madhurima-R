@@ -46,6 +46,9 @@ public class MemoryDetailsController {
         return memoryDetailsRepository.save(updatedMemoryDetails);
     }
 
-    @DeleteMapping
+    @DeleteMapping ("/{id}")
+    public void deleteMemoryDetails(@PathVariable Long id){
+        memoryDetailsRepository.deleteById(id);
+    }
 
 }
