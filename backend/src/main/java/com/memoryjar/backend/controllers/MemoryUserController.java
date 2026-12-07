@@ -26,7 +26,7 @@ public class MemoryUserController {
         return memoryUserRepository.findAll();
     }
 
-    @GetMapping ("/{id}")
+    @GetMapping("/{id}")
     public MemoryUser getMemoryUserById(@PathVariable Long id) {
         return memoryUserRepository.findById(id).orElse(null);
     }
@@ -36,4 +36,18 @@ public class MemoryUserController {
         return memoryUserRepository.save(memoryUser);
     }
 
+    @PutMapping("/{id}")
+    public MemoryUser updateMemoryUser(
+            @PathVariable Long id,
+            @RequestBody MemoryUser updatedMemoryUser) {
+        MemoryUser existingMemoryUser = memoryUserRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("MemoryUser not found with id: " + id));
+        updatedMemoryUser.setId(existingMemoryUser.getId());
+        return memoryUserRepository.save(updatedMemoryUser);
+    }
+
+    @DeleteMapping("/{id}")
+    public void deleteMemoryUser(@PathVariable Long id) {
+        memoryUserRepository.deleteById(id);
+    }
 }

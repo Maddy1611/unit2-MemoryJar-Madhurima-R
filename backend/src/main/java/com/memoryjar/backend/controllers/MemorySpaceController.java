@@ -47,7 +47,7 @@ public class MemorySpaceController {
     }
 
     @DeleteMapping("/{id}")
-    public void deleteMemorySpace(@PathVariable Long id){
+    public void deleteMemorySpace(@PathVariable Long id) {
         memorySpaceRepository.deleteById(id);
     }
 }
