@@ -8,6 +8,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.PathVariable;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/memory-user")
@@ -17,4 +20,15 @@ public class MemoryUserController {
     public MemoryUserController(MemoryUserRepository memoryUserRepository) {
         this.memoryUserRepository = memoryUserRepository;
     }
+
+    @GetMapping
+    public List<MemoryUser> getAllMemoryUsers() {
+        return memoryUserRepository.findAll();
+    }
+
+    @GetMapping ("/{id}")
+    public MemoryUser getMemoryUserById(@PathVariable Long id) {
+        return memoryUserRepository.findById(id).orElse(null);
+    }
+
 }
