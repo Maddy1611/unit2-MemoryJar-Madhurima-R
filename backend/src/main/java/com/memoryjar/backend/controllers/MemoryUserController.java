@@ -31,4 +31,9 @@ public class MemoryUserController {
         return memoryUserRepository.findById(id).orElse(null);
     }
 
+    @PostMapping
+    public MemoryUser createMemoryUser(@RequestBody MemoryUser memoryUser) {
+        return memoryUserRepository.save(memoryUser);
+    }
+
 }
