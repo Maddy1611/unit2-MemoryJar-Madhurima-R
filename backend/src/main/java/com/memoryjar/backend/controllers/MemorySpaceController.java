@@ -1,5 +1,4 @@
 package com.memoryjar.backend.controllers;
-import com.memoryjar.backend.models.MemoryDetails;
 import com.memoryjar.backend.models.MemorySpace;
 import com.memoryjar.backend.repositories.MemorySpaceRepository;
 
