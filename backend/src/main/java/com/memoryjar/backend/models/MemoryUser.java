@@ -3,6 +3,9 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import java.util.List;
+import java.util.ArrayList;
 
 @Entity
 public class MemoryUser {
@@ -54,4 +57,7 @@ public class MemoryUser {
     public void setPassword(String password) {
         this.password = password;
     }
+
+    @OneToMany //One user can have many memory spaces
+    private List<MemorySpace> memorySpaces = new ArrayList<MemorySpace>();
 }

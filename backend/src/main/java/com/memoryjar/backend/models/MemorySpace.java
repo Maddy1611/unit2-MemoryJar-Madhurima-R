@@ -4,6 +4,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import java.time.LocalDate;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.JoinColumn;
 
 
 @Entity
@@ -17,6 +19,10 @@ public class MemorySpace {
 
     public MemorySpace() {
     }
+
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    private MemoryUser memoryUser;
 
     public MemorySpace(Long id, String name, String description, LocalDate createdAt) {
         this.id = id;
@@ -55,5 +61,13 @@ public class MemorySpace {
 
     public void setCreatedAt(LocalDate createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public MemoryUser getMemoryUser() {
+        return memoryUser;
+    }
+
+    public void setMemoryUser(MemoryUser memoryUser) {
+        this.memoryUser = memoryUser;
     }
 }
