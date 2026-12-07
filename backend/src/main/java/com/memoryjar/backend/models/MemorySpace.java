@@ -6,6 +6,9 @@ import jakarta.persistence.Id;
 import java.time.LocalDate;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import java.util.List;
+import java.util.ArrayList;
 
 
 @Entity
@@ -23,6 +26,17 @@ public class MemorySpace {
     @ManyToOne
     @JoinColumn(name = "user_id")
     private MemoryUser memoryUser;
+
+    @OneToMany
+    private List<MemoryDetails> memoryDetailsList = new ArrayList<MemoryDetails>();
+
+    public List<MemoryDetails> getMemories() {
+        return memoryDetailsList;
+    }
+
+    public void setMemories(List<MemoryDetails> memories) {
+        this.memoryDetailsList = memories;
+    }
 
     public MemorySpace(Long id, String name, String description, LocalDate createdAt) {
         this.id = id;

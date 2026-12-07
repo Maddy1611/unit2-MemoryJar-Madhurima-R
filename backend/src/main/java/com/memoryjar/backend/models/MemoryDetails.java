@@ -4,8 +4,9 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-
 import java.time.LocalDate;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.JoinColumn;
 
 @Entity
 public class MemoryDetails {
@@ -21,6 +22,18 @@ public class MemoryDetails {
     private Boolean idFavorite;
     public MemoryDetails() {
 
+    }
+
+    @ManyToOne
+    @JoinColumn(name = "memory_space_id")
+    private MemorySpace memorySpace;
+
+    public MemorySpace getMemorySpace() {
+        return memorySpace;
+    }
+
+    public void setMemorySpace(MemorySpace memorySpace) {
+        this.memorySpace = memorySpace;
     }
 
     public Long getId() {
