@@ -6,6 +6,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import java.util.List;
 import java.util.ArrayList;
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 @Entity
 public class MemoryUser {
@@ -58,6 +60,7 @@ public class MemoryUser {
         this.password = password;
     }
 
-    @OneToMany //One user can have many memory spaces
+    @OneToMany (mappedBy = "memoryUser") //One user can have many memory spaces
+    @JsonManagedReference("user-memorySpaces")
     private List<MemorySpace> memorySpaces = new ArrayList<MemorySpace>();
 }

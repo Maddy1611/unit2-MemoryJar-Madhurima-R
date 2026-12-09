@@ -7,6 +7,7 @@ import jakarta.persistence.Id;
 import java.time.LocalDate;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.JoinColumn;
+import com.fasterxml.jackson.annotation.JsonBackReference;
 
 @Entity
 public class MemoryDetails {
@@ -26,6 +27,7 @@ public class MemoryDetails {
 
     @ManyToOne
     @JoinColumn(name = "memory_space_id")
+    @JsonBackReference("memorySpace-memoryDetails")
     private MemorySpace memorySpace;
 
     public MemorySpace getMemorySpace() {

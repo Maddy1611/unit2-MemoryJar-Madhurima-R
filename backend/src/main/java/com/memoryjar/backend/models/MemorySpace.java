@@ -9,6 +9,8 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 import java.util.List;
 import java.util.ArrayList;
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 
 @Entity
@@ -25,17 +27,19 @@ public class MemorySpace {
 
     @ManyToOne
     @JoinColumn(name = "user_id")
+    @JsonBackReference("user-memorySpaces")
     private MemoryUser memoryUser;
 
-    @OneToMany
-    private List<MemoryDetails> memoryDetailsList = new ArrayList<MemoryDetails>();
+    @OneToMany (mappedBy = "memorySpace")
+    @JsonManagedReference("memorySpace-memoryDetails")
+    private List<MemoryDetails> memoryDetails = new ArrayList<MemoryDetails>();
 
     public List<MemoryDetails> getMemories() {
-        return memoryDetailsList;
+        return memoryDetails;
     }
 
     public void setMemories(List<MemoryDetails> memories) {
-        this.memoryDetailsList = memories;
+        this.memoryDetails = memories;
     }
 
     public MemorySpace(Long id, String name, String description, LocalDate createdAt) {
