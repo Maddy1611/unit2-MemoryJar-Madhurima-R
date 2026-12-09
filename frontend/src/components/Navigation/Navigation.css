@@ -1,0 +1,16 @@
+.navigation{
+    display: flex;
+    flex-direction: column;
+    width: 80px;
+    padding-top: 40px;
+}
+
+@media (max-width: 600px) {
+    .navigation {
+        flex-direction: row;
+        justify-content: space-around;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+}
