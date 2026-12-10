@@ -21,6 +21,7 @@ public class MemoryDetails {
     private String imageUrl;
     private String emotion;
     private Boolean idFavorite;
+    private String memoryType;
     public MemoryDetails() {
 
     }
@@ -100,5 +101,13 @@ public class MemoryDetails {
 
     public void setIdFavorite(Boolean idFavorite) {
         this.idFavorite = idFavorite;
+    }
+
+    public String getMemoryType() {
+        return memoryType;
+    }
+
+    public void setMemoryType(String memoryType) {
+        this.memoryType = memoryType;
     }
 }
