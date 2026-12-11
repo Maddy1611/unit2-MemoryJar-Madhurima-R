@@ -91,7 +91,7 @@ function AddMemory({ onAddMemory }) {
                         <option value="PICTURE">📸 Picture</option>
                         <option value="THOUGHT">💭 Thought</option>
                         <option value="MILESTONE">🌱 Milestone</option>
-                    </select>
+                    </select> <br/> <br/>
 
                     <label htmlFor="title">Title:</label>
                     <input
@@ -102,7 +102,7 @@ function AddMemory({ onAddMemory }) {
                         onChange={handleChange}
                         placeholder="Give your memory a name"
                         required
-                    />
+                    /> <br/>
 
                     <label htmlFor="date">Date:</label>
                     <input
@@ -112,7 +112,7 @@ function AddMemory({ onAddMemory }) {
                         value={data.date}
                         onChange={handleChange}
                         required
-                    />
+                    /> <br/>
 
                     {memoryType === 'PICTURE' && (
                         <>
@@ -128,6 +128,7 @@ function AddMemory({ onAddMemory }) {
                             />
                         </>
                     )}
+                    <br/>
 
                     <label htmlFor="description">
                         {memoryType === 'PICTURE'
@@ -148,7 +149,7 @@ function AddMemory({ onAddMemory }) {
                                 : 'Tell us about this special memory...'
                         }
                         required
-                    />
+                    /> <br/>
 
                     <h4>How are you feeling?</h4>
 
