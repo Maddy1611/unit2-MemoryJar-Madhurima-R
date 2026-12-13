@@ -87,3 +87,13 @@ export const addMemoryWithImage = async (memory, image) => {
 
     return response.json();
 };
+
+export const toggleFavorite = async (id) => {
+    const response = await fetch (`${API_URL}/${id}/favorite`, {
+        method: "PATCH"
+    });
+    if (!response.ok){
+        throw new Error ("Failed to update favorite status");
+    }
+    return await response.json();
+};
