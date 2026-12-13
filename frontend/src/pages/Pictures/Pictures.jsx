@@ -50,11 +50,10 @@ function Pictures() {
       pictures.map((picture)=>(
         <div className='picture-card' key={picture.id}>
 
-          <img
-          src={picture.imageUrl}
-          alt={picture.title}
-          />
-
+       <img
+    src={`http://localhost:8080${picture.imageUrl}`}
+    alt={picture.title}
+/>
         <div className='picture-details'>
           <h3>{picture.title}</h3>
           <p>{picture.date}</p>

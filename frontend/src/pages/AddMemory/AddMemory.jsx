@@ -1,6 +1,6 @@
 
-import { useState } from 'react';
-import {addMemory} from "../../services/memoryDetailsService.js";
+import { useState, useEffect } from 'react';
+import {addMemory, addMemoryWithImage} from "../../services/memoryDetailsService.js";
 import FeelingsButton from '../../components/Buttons/FeelingsButton';
 import Header from '../../components/Header/Header';
 import Footer from '../../components/Footer/Footer';
@@ -14,8 +14,11 @@ function AddMemory() {
         title: '',
         date: '',
         description: '',
-        imageUrl: ''
+        imageUrl: '',
+        image: null
     });
+
+    const [imagePreview, setImagePreview] = useState('');
 
     const handleChange = (event) => {
         const { name, value } = event.target;
@@ -25,6 +28,29 @@ function AddMemory() {
             [name]: value
         }));
     };
+
+    const handleImageChange = (event) => {
+    const file = event.target.files[0];
+
+    if (file) {
+        setData((prevData) => ({
+            ...prevData,
+            image: file
+        }));
+    }
+};
+
+useEffect(() => {
+  if (!data.image){
+    setImagePreview('');
+    return;
+  }
+
+  const imageUrl = URL.createObjectURL(data.image);
+  setImagePreview(imageUrl);
+  return() => URL.revokeObjectURL(imageUrl);
+}, [data.image]);
+
 
     const handleSubmit = async (event) => {
         event.preventDefault();
@@ -48,7 +74,11 @@ function AddMemory() {
         };
 
         try {
-            await addMemory(newMemory);
+           if (memoryType === 'PICTURE') {
+    await addMemoryWithImage(newMemory, data.image);
+} else {
+    await addMemory(newMemory);
+}
 
             alert('Memory saved successfully! 💕');
 
@@ -56,7 +86,8 @@ function AddMemory() {
                 title: '',
                 date: '',
                 description: '',
-                imageUrl: ''
+                imageUrl: '',
+                image: null
             });
 
             setFeeling('');
@@ -92,7 +123,8 @@ function AddMemory() {
                                 title: '',
                                 date: '',
                                 description: '',
-                                imageUrl: ''
+                                imageUrl: '',
+                                image: null
                             });
                         }}
                     >
@@ -123,19 +155,31 @@ function AddMemory() {
                     /> <br/>
 
                     {memoryType === 'PICTURE' && (
-                        <>
-                            <label htmlFor="imageUrl">Picture URL:</label>
-                            <input
-                                id="imageUrl"
-                                name="imageUrl"
-                                type="url"
-                                value={data.imageUrl}
-                                onChange={handleChange}
-                                placeholder="Paste your picture URL"
-                                required
-                            />
-                        </>
-                    )}
+    <>
+        <label htmlFor="image">Add a picture:</label>
+
+        <input
+            id="image"
+            name="image"
+            type="file"
+            accept="image/*"
+            onChange={handleImageChange}
+            required
+        />
+
+        {imagePreview && (
+            <div className="image-preview">
+                <p>Picture preview:</p>
+
+                <img
+                    src={imagePreview}
+                    alt="Selected memory"
+                    width="200"
+                />
+            </div>
+        )}
+    </>
+)}
                     <br/>
 
                     <label htmlFor="description">
@@ -201,6 +245,5 @@ function AddMemory() {
             </div>
         </div>
     );
-}
-
+  }
 export default AddMemory;

@@ -61,3 +61,29 @@ export const deleteMemory = async (id) => {
         throw new Error("Failed to delete memory");
     }
 };
+
+
+export const addMemoryWithImage = async (memory, image) => {
+
+    const formData = new FormData();
+
+    formData.append(
+        "memory",
+        new Blob([JSON.stringify(memory)], {
+            type: "application/json"
+        })
+    );
+
+    formData.append("image", image);
+
+    const response = await fetch(`${API_URL}/upload`, {
+        method: "POST",
+        body: formData
+    });
+
+    if (!response.ok) {
+        throw new Error("Failed to upload memory and image");
+    }
+
+    return response.json();
+};
