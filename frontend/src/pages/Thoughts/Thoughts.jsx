@@ -1,15 +1,40 @@
-import React, { useState } from 'react'
-import thoughtsData from '../../mock-data/mockThoughts'
+import React, { useState, useEffect } from 'react'
+import { getAllMemories, deleteMemory } from '../../services/memoryDetailsService'
 import "./Thoughts.css"
 import Header from '../../components/Header/Header'
 import Footer from '../../components/Footer/Footer'
 import Button from '../../components/Buttons/Button'
 
 
-function Thoughts({thoughts, setThoughts}) {
-    const handleDelete = (id) =>{
-      setThoughts(thoughts.filter((thoughts)=> thoughts.id !== id));
+function Thoughts() {
+  const [thoughts, setThoughts] = useState([]);
+  useEffect(() => {
+
+    const fetchThoughts = async () => {
+        try {
+            const memories = await getAllMemories();
+            const filteredThoughts = memories.filter(
+                (memory) => memory.memoryType === 'THOUGHT'
+            );
+            setThoughts(filteredThoughts);
+        } catch (error) {
+            console.error('Error fetching thoughts:', error);
+        }
     };
+
+    fetchThoughts();
+
+}, []);
+    const handleDelete = async (id) => {
+    try {
+        await deleteMemory(id);
+        setThoughts((previousThoughts) =>
+            previousThoughts.filter((thought) => thought.id !== id)
+        );
+    } catch (error) {
+        console.error('Error deleting thought:', error);
+    }
+};
   return (
     <div className='thoughts'>
       <div className='header-box'>
@@ -21,16 +46,15 @@ function Thoughts({thoughts, setThoughts}) {
       {thoughts.length === 0 ?(
           <p>No thoughts have been added yet.</p>
         ):(
-      thoughts.map((thoughts) =>(
-        <div className='thoughts-card' key={thoughts.id}>
-          <h3>{thoughts.title}</h3>
-          <p>{thoughts.date}</p>
-          <p>{thoughts.thought}</p>
-          <p className='thoughts.feeling'>
-          {thoughts.emoji}{thoughts.feeling}
-          </p>
+      thoughts.map((thought) =>(
+        <div className='thoughts-card' key={thought.id}>
+          <h3>{thought.title}</h3>
+          <p>{thought.date}</p>
+          <p>{thought.description}</p>
+         <p className='thoughts-feeling'>
+          {thought.emotion} {thought.feeling}</p>
           <Button onClick={()=>
-            handleDelete(thoughts.id)}>
+            handleDelete(thought.id)}>
               Delete
           </Button>
           </div>
