@@ -14,6 +14,7 @@ import Thoughts from './pages/Thoughts/Thoughts'
 import Milestones from './pages/Milestones/Milestones'
 import AboutUs from './pages/AboutUs/AboutUs'
 import ContactUs from './pages/ContactUs/ContactUs'
+import Favorites from './pages/Favorites/Favorites';
 
 function App() {
   const[pictures, setPictures] = useState(picturesData);
@@ -51,6 +52,7 @@ function App() {
     <Route path="/milestones" element={<Milestones milestones={milestones} setMilestones={setMilestones}/>}/>
     <Route path="/aboutus" element={<AboutUs />}/>
     <Route path="/contactus" element={<ContactUs />}/>
+    <Route path="/favorites" element={<Favorites />} />
     </Routes>
   )
 }

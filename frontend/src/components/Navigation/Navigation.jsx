@@ -26,6 +26,7 @@ function Navigation() {
 <br/>
 <Link to ='ContactUs'> 📩 <br/> Contact Us</Link>
 <br/>
+<Link to="/favorites"> ❤️ <br/> Favorites </Link>
     </nav>
   )
 }

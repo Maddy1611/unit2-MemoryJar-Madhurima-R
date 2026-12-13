@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { getAllMemories, deleteMemory } from '../../services/memoryDetailsService'
+import { getAllMemories, deleteMemory, toggleFavorite } from '../../services/memoryDetailsService'
 import "./Thoughts.css"
 import Header from '../../components/Header/Header'
 import Footer from '../../components/Footer/Footer'
@@ -25,6 +25,22 @@ function Thoughts() {
     fetchThoughts();
 
 }, []);
+
+    const handleFavoriteToggle = async (id) => {
+        try {
+            const updatedMemory = await toggleFavorite(id);
+    
+            setThoughts((previousThoughts) =>
+                previousThoughts.map((thought) =>
+                    thought.id === id ? updatedMemory : thought
+                )
+            );
+    
+        } catch (error) {
+            console.error("Error updating favorite:", error);
+        }
+    };
+
     const handleDelete = async (id) => {
     try {
         await deleteMemory(id);
@@ -57,6 +73,12 @@ function Thoughts() {
             handleDelete(thought.id)}>
               Delete
           </Button>
+           <button
+    onClick={() => handleFavoriteToggle(thought.id)}
+    className="favorite-button"
+>
+    {thought.favorite ? "❤️" : "♡"}
+</button>
           </div>
       ))
     )}

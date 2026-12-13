@@ -17,7 +17,7 @@ function Favorites() {
                 const memories = await getAllMemories();
 
                 const favoriteMemories = memories.filter(
-                    (memory) => memory.idFavorite === true
+                    (memory) => memory.favorite === true
                 );
 
                 setFavorites(favoriteMemories);
@@ -81,7 +81,7 @@ function Favorites() {
                                 <p>{memory.date}</p>
 
                                 <button
-                                    onClick={(handleClick) => handleFavoriteToggle(memory.id)}
+                                    onClick={() => handleFavoriteToggle(memory.id)}
                                     className="favorite-button"
                                 >
                                     ❤️
