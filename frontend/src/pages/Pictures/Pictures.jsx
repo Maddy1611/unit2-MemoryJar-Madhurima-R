@@ -1,13 +1,38 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import picturesData from '../../mock-data/mockPictures'
 import './Pictures.css'
 import Header from '../../components/Header/Header'
 import Footer from '../../components/Footer/Footer'
 import Button from '../../components/Buttons/Button'
+import { deleteMemory, getAllMemories } from '../../services/memoryDetailsService'
 
-function Pictures({pictures, setPictures}) {
-  const handleDelete = (id) =>{
-    setPictures(pictures.filter((picture)=> picture.id !== id));
+function Pictures() {
+
+  const [pictures,setPictures] = useState([]);
+  useEffect(() => {
+    const fetchPictures = async () => {
+      try {
+        const data = await getAllMemories ();
+        const pictureMemories = data.filter(
+          (memory) => memory.memoryType === 'PICTURE'
+        )
+        setPictures(pictureMemories);
+      } catch (error) {
+        console.error('Error Fetching Pictures', error);
+      }
+    };
+    fetchPictures();
+  },[]);
+  
+  
+  const handleDelete = async (id) =>{
+    try {
+      await deleteMemory(id);
+        setPictures((previousPictures) => 
+          previousPictures.filter((picture)=> picture.id !== id));
+    } catch (error) {
+      console.error('Error Deleting Picture', error);
+      }
   };
 
   return (
@@ -26,7 +51,7 @@ function Pictures({pictures, setPictures}) {
         <div className='picture-card' key={picture.id}>
 
           <img
-          src={picture.image}
+          src={picture.imageUrl}
           alt={picture.title}
           />
 
