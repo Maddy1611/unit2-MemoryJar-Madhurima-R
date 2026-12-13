@@ -4,7 +4,7 @@ import './Pictures.css'
 import Header from '../../components/Header/Header'
 import Footer from '../../components/Footer/Footer'
 import Button from '../../components/Buttons/Button'
-import { deleteMemory, getAllMemories } from '../../services/memoryDetailsService'
+import { deleteMemory, getAllMemories, toggleFavorite } from '../../services/memoryDetailsService'
 
 function Pictures() {
 
@@ -24,6 +24,20 @@ function Pictures() {
     fetchPictures();
   },[]);
   
+  const handleFavoriteToggle = async (id) => {
+    try {
+        const updatedMemory = await toggleFavorite(id);
+
+        setPictures((previousPictures) =>
+            previousPictures.map((picture) =>
+                picture.id === id ? updatedMemory : picture
+            )
+        );
+
+    } catch (error) {
+        console.error("Error updating favorite:", error);
+    }
+};
   
   const handleDelete = async (id) =>{
     try {
@@ -65,6 +79,12 @@ function Pictures() {
             handleDelete(picture.id)}>
               Delete
             </Button>
+            <button
+    onClick={() => handleFavoriteToggle(picture.id)}
+    className="favorite-button"
+>
+    {picture.favorite ? "❤️" : "♡"}
+</button>
           </div> 
     </div>
       ))
