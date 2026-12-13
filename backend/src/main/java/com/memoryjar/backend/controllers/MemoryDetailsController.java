@@ -133,6 +133,16 @@ public class MemoryDetailsController {
         return memoryDetailsRepository.save(updatedMemoryDetails);
     }
 
+    // Patch: Update a memory's image
+    @PatchMapping("/{id}/favorite")
+    public MemoryDetails updateMemoryFavorite(@PathVariable Long id) {
+        MemoryDetails memory = memoryDetailsRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException(
+                        "Memory not found with id: " + id));
+
+        memory.setFavorite(!Boolean.TRUE.equals(memory.getFavorite()));
+        return memoryDetailsRepository.save(memory);
+    }
     // DELETE: Delete a memory
     @DeleteMapping("/{id}")
     public void deleteMemoryDetails(@PathVariable Long id) {

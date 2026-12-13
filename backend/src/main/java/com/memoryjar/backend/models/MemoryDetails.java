@@ -20,7 +20,7 @@ public class MemoryDetails {
     private String feeling;
     private String imageUrl;
     private String emotion;
-    private Boolean idFavorite;
+    private Boolean favorite = false;
     private String memoryType;
     public MemoryDetails() {
 
@@ -95,12 +95,12 @@ public class MemoryDetails {
         this.emotion = emotion;
     }
 
-    public Boolean getIdFavorite() {
-        return idFavorite;
+    public Boolean getFavorite() {
+        return favorite;
     }
 
-    public void setIdFavorite(Boolean idFavorite) {
-        this.idFavorite = idFavorite;
+    public void setFavorite(Boolean favorite) {
+        this.favorite = favorite;
     }
 
     public String getMemoryType() {
