@@ -24,7 +24,7 @@ function RecentMemory() {
         fetchMemories();
     }, []);
 
-    const recentMemories = memories.slice(0, 4);
+    const recentMemories = memories.slice(0, 5);
 
     if (loading) {
         return <p>Loading memories...</p>;

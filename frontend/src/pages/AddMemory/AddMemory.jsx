@@ -1,11 +1,12 @@
 
 import { useState } from 'react';
+import {addMemory} from "../../services/memoryDetailsService.js";
 import FeelingsButton from '../../components/Buttons/FeelingsButton';
 import Header from '../../components/Header/Header';
 import Footer from '../../components/Footer/Footer';
 import './AddMemory.css';
 
-function AddMemory({ onAddMemory }) {
+function AddMemory() {
     const [memoryType, setMemoryType] = useState('PICTURE');
     const [feeling, setFeeling] = useState('');
 
@@ -43,22 +44,29 @@ function AddMemory({ onAddMemory }) {
             feeling: feeling,
             emotion: emotions[feeling],
             memoryType: memoryType,
-            idFavorite: fals
+            idFavorite: false
         };
 
-        if (onAddMemory) {
-            await onAddMemory(newMemory);
+        try {
+            await addMemory(newMemory);
+
+            alert('Memory saved successfully! 💕');
+
+            setData({
+                title: '',
+                date: '',
+                description: '',
+                imageUrl: ''
+            });
+
+            setFeeling('');
+
+        } catch (error) {
+            console.error('Error saving memory:', error);
+            alert('Unable to save memory. Please try again.');
         }
-
-        setData({
-            title: '',
-            date: '',
-            description: '',
-            imageUrl: ''
-        });
-
-        setFeeling('');
     };
+
 
     return (
         <div className="add-memory-page">
