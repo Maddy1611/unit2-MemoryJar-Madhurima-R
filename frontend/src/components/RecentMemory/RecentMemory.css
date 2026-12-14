@@ -1,12 +1,11 @@
 
-.your-memories{
+.your-memories {
     background-color: rgb(252, 167, 214);
 }
 
 .memory-cards {
     display: grid;
-    grid-template-columns: repeat(4,1fr);
-    flex-wrap: wrap;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 20px;
     border-radius: 20px;
     padding: 20px;
@@ -14,7 +13,7 @@
 }
 
 .memory-card {
-    width: 220px;
+    width: 100%;
     padding: 15px;
     box-sizing: border-box;
 }
@@ -26,21 +25,14 @@
     object-fit: cover;
 }
 
-.first-memory{
+.first-memory,
+.third-memory {
     background-color: bisque;
     border-radius: 20px;
 }
-.second-memory{
+
+.second-memory,
+.fourth-memory {
     background-color: rgb(247, 247, 104);
-    border-radius: 20px;
-}
-
-.third-memory{
-    background-color: bisque;
-    border-radius: 20px;
-}
-
-.fourth-memory{
-    background-color:  rgb(247, 247, 104);
     border-radius: 20px;
 }
