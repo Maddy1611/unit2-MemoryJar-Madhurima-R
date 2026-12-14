@@ -4,6 +4,7 @@ import "./Dashboard.css"
 import RecentMemory from '../RecentMemory/RecentMemory'
 import memoryJarLogo from '../../assets/memory-jar-logo.png'
 import milestonesData from '../../mock-data/mockMilestone'
+import MemorySearch from '../MemorySearch/MemorySearch'
 
 function Dashboard() {
   return (
@@ -22,6 +23,8 @@ function Dashboard() {
     </Link>
     </div>
     </div>
+
+ <MemorySearch />
 
     <div className='recent-memories'>
         <RecentMemory />
