@@ -1,0 +1,294 @@
+
+import { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router';
+import {addMemory, addMemoryWithImage, getMemoryById,  updateMemory} from "../../services/memoryDetailsService.js";
+import FeelingsButton from '../../components/Buttons/FeelingsButton';
+import Header from '../../components/Header/Header';
+import Footer from '../../components/Footer/Footer';
+import './AddMemory.css';
+
+function AddMemory() {
+  const { id } = useParams();
+const navigate = useNavigate();
+
+const isEditing = Boolean(id);
+    const [memoryType, setMemoryType] = useState('PICTURE');
+    const [feeling, setFeeling] = useState('');
+
+    const [data, setData] = useState({
+        title: '',
+        date: '',
+        description: '',
+        imageUrl: '',
+        image: null
+    });
+
+    const [imagePreview, setImagePreview] = useState('');
+
+    const handleChange = (event) => {
+        const { name, value } = event.target;
+
+        setData((prevData) => ({
+            ...prevData,
+            [name]: value
+        }));
+    };
+
+    const handleImageChange = (event) => {
+    const file = event.target.files[0];
+
+    if (file) {
+        setData((prevData) => ({
+            ...prevData,
+            image: file
+        }));
+    }
+};
+
+useEffect(() => {
+    if (id) {
+        const fetchMemory = async () => {
+            try {
+                const memory = await getMemoryById(id);
+
+                setMemoryType(memory.memoryType);
+                setFeeling(memory.feeling);
+
+                setData({
+                    title: memory.title,
+                    date: memory.date,
+                    description: memory.description,
+                    imageUrl: memory.imageUrl || '',
+                    image: null
+                });
+
+            } catch (error) {
+                console.error('Error fetching memory:', error);
+            }
+        };
+
+        fetchMemory();
+    }
+}, [id]);
+
+useEffect(() => {
+  if (!data.image){
+    setImagePreview('');
+    return;
+  }
+
+  const imageUrl = URL.createObjectURL(data.image);
+  setImagePreview(imageUrl);
+  return() => URL.revokeObjectURL(imageUrl);
+}, [data.image]);
+
+
+    const handleSubmit = async (event) => {
+    event.preventDefault();
+
+    const emotions = {
+        Happy: '😊',
+        Sad: '😢',
+        Excited: '🤩',
+        Proud: '💪'
+    };
+
+    const updatedMemory = {
+        title: data.title,
+        date: data.date,
+        description: data.description,
+        imageUrl: data.imageUrl,
+        feeling: feeling,
+        emotion: emotions[feeling],
+        memoryType: memoryType
+    };
+
+    try {
+        if (isEditing) {
+            await updateMemory(id, updatedMemory, data.image);
+            alert('Memory updated successfully! 💕');
+            navigate('/pictures');
+
+        } else {
+            if (memoryType === 'PICTURE') {
+                await addMemoryWithImage(updatedMemory, data.image);
+            } else {
+                await addMemory(updatedMemory);
+            }
+
+            alert('Memory saved successfully! 💕');
+
+            setData({
+                title: '',
+                date: '',
+                description: '',
+                imageUrl: '',
+                image: null
+            });
+
+            setFeeling('');
+        }
+
+    } catch (error) {
+        console.error('Error saving memory:', error);
+        alert('Unable to save memory. Please try again.');
+    }
+};
+
+    return (
+        <div className="add-memory-page">
+            <div className="header-box">
+                <Header />
+            </div>
+
+            <div className="add-memory-main">
+                <h2><em>
+        {isEditing
+            ? 'Edit your memory 💕'
+            : 'Preserve a memory that matters 💕'}
+    </em></h2>
+
+                <form className="add-memory-form" onSubmit={handleSubmit}>
+
+                    <label htmlFor="memoryType">
+                        What type of memory would you like to add? 
+                    </label>
+
+                    <select
+                        id="memoryType"
+                        value={memoryType}
+                        onChange={(event) => {
+                            setMemoryType(event.target.value);
+                            setData({
+                                title: '',
+                                date: '',
+                                description: '',
+                                imageUrl: '',
+                                image: null
+                            });
+                        }}
+                    >
+                        <option value="PICTURE">📸 Picture</option>
+                        <option value="THOUGHT">💭 Thought</option>
+                        <option value="MILESTONE">🌱 Milestone</option>
+                    </select> <br/> <br/>
+
+                    <label htmlFor="title">Title:</label>
+                    <input
+                        id="title"
+                        name="title"
+                        type="text"
+                        value={data.title}
+                        onChange={handleChange}
+                        placeholder="Give your memory name"
+                        required
+                    /> <br/> <br/>
+
+                    <label htmlFor="date">Date:</label>
+                    <input
+                        id="date"
+                        name="date"
+                        type="date"
+                        value={data.date}
+                        onChange={handleChange}
+                        required
+                    /> <br/><br/>
+
+                    {memoryType === 'PICTURE' && (
+    <>
+        <label htmlFor="image">Add a picture:</label>
+
+        <input
+            id="image"
+            name="image"
+            type="file"
+            accept="image/*"
+            onChange={handleImageChange}
+           required={!isEditing}
+        />
+
+        {(imagePreview || data.imageUrl) && (
+    <div className="image-preview">
+        <p>{imagePreview ? 'New picture preview:' : 'Current picture:'}</p>
+
+        <img
+            src={
+                imagePreview ||
+                `http://localhost:8080${data.imageUrl}`
+            }
+            alt="Memory preview"
+            width="200"
+        />
+    </div>
+)}
+    </>
+)}
+                    <br/><br/>
+
+                    <label htmlFor="description">
+                        {memoryType === 'PICTURE'
+                            ? 'Description: '
+                            : memoryType === 'THOUGHT'
+                                ? 'Write your thoughts:'
+                                : 'Describe your milestone:'}
+                    </label>
+
+                    <textarea
+                        id="description"
+                        name="description"
+                        value={data.description}
+                        onChange={handleChange}
+                        placeholder={
+                            memoryType === 'THOUGHT'
+                                ? 'Write your thoughts here...'
+                                : 'Tell us about this special memory...'
+                        }
+                        required
+                    /> <br/>
+
+                    <h4>How are you feeling?</h4>
+
+                    <div className="feelings-button">
+                        <FeelingsButton
+                            feeling="Happy"
+                            emoji="😊"
+                            selectedFeeling={feeling}
+                            setSelectedFeeling={setFeeling}
+                        />
+
+                        <FeelingsButton
+                            feeling="Sad"
+                            emoji="😢"
+                            selectedFeeling={feeling}
+                            setSelectedFeeling={setFeeling}
+                        />
+
+                        <FeelingsButton
+                            feeling="Excited"
+                            emoji="🤩"
+                            selectedFeeling={feeling}
+                            setSelectedFeeling={setFeeling}
+                        />
+
+                        <FeelingsButton
+                            feeling="Proud"
+                            emoji="💪"
+                            selectedFeeling={feeling}
+                            setSelectedFeeling={setFeeling}
+                        />
+                    </div><br/>
+
+                    <button type="submit">
+    {isEditing ? 'Update Memory 💗' : 'Save Memory 💗'}
+</button>
+
+                </form>
+            </div>
+
+            <div className="footer-box">
+                <Footer />
+            </div>
+        </div>
+    );
+  }
+export default AddMemory;
