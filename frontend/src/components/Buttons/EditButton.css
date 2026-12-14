@@ -1,0 +1,16 @@
+.edit-button {
+    background-color: #ead5e8;
+    color: #704568;
+    border: 1px solid #d8b9d4;
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.edit-button:hover {
+    background-color: #d8b9d4;
+    transform: translateY(-2px);
+}
