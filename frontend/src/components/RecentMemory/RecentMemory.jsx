@@ -69,7 +69,7 @@ function RecentMemory() {
                     <div className="memory-card">
                         {memory.imageUrl && (
                             <img
-                                src={memory.imageUrl}
+                                src={`http://localhost:8080${memory.imageUrl}`}
                                 alt={memory.title}
                             />
                         )}
