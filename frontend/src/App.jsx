@@ -15,6 +15,7 @@ import Milestones from './pages/Milestones/Milestones'
 import AboutUs from './pages/AboutUs/AboutUs'
 import ContactUs from './pages/ContactUs/ContactUs'
 import Favorites from './pages/Favorites/Favorites';
+import MemoryDetails from './pages/MemoryDetails/MemoryDetails';
 
 function App() {
   const[pictures, setPictures] = useState(picturesData);
@@ -53,6 +54,7 @@ function App() {
     <Route path="/aboutus" element={<AboutUs />}/>
     <Route path="/contactus" element={<ContactUs />}/>
     <Route path="/favorites" element={<Favorites />} />
+    <Route path="/memory-details/:id" element={<MemoryDetails />}/>
     </Routes>
   )
 }
