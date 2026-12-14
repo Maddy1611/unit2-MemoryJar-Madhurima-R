@@ -4,10 +4,13 @@ import "./Thoughts.css"
 import Header from '../../components/Header/Header'
 import Footer from '../../components/Footer/Footer'
 import Button from '../../components/Buttons/Button'
+import EditButton from '../../components/Buttons/EditButton';
+import { useNavigate } from 'react-router';
 
 
 function Thoughts() {
   const [thoughts, setThoughts] = useState([]);
+  const navigate = useNavigate();
   useEffect(() => {
 
     const fetchThoughts = async () => {
@@ -68,7 +71,11 @@ function Thoughts() {
           <p>{thought.date}</p>
           <p>{thought.description}</p>
          <p className='thoughts-feeling'>
-          {thought.emotion} {thought.feeling}</p>
+          {thought.emotion} {thought.feeling}</p>``
+         <button
+    type="button"
+    onClick={() => navigate(`/edit-memory/${thought.id}`)}>
+    Edit</button>
           <Button onClick={()=>
             handleDelete(thought.id)}>
               Delete

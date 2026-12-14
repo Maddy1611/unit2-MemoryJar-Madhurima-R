@@ -1,14 +1,16 @@
 import React, { useEffect, useState } from 'react'
-import picturesData from '../../mock-data/mockPictures'
 import './Pictures.css'
 import Header from '../../components/Header/Header'
 import Footer from '../../components/Footer/Footer'
 import Button from '../../components/Buttons/Button'
 import { deleteMemory, getAllMemories, toggleFavorite } from '../../services/memoryDetailsService'
+import EditButton from '../../components/Buttons/EditButton';
+import { useNavigate } from 'react-router';
 
 function Pictures() {
 
   const [pictures,setPictures] = useState([]);
+  const navigate = useNavigate();
   useEffect(() => {
     const fetchPictures = async () => {
       try {
@@ -75,6 +77,7 @@ function Pictures() {
           <p className='pictures.feeling'>
           {picture.emoji}{picture.feeling}
           </p>
+          <EditButton onClick={() => navigate(`/edit-memory/${picture.id}`)} />
           <Button onClick={()=>
             handleDelete(picture.id)}>
               Delete

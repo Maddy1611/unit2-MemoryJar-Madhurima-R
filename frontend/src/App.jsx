@@ -55,6 +55,7 @@ function App() {
     <Route path="/contactus" element={<ContactUs />}/>
     <Route path="/favorites" element={<Favorites />} />
     <Route path="/memory-details/:id" element={<MemoryDetails />}/>
+    <Route path="/edit-memory/:id" element={<AddMemory />} />
     </Routes>
   )
 }

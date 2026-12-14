@@ -1,12 +1,17 @@
 
 import { useState, useEffect } from 'react';
-import {addMemory, addMemoryWithImage} from "../../services/memoryDetailsService.js";
+import { useParams, useNavigate } from 'react-router';
+import {addMemory, addMemoryWithImage, getMemoryById,  updateMemory} from "../../services/memoryDetailsService.js";
 import FeelingsButton from '../../components/Buttons/FeelingsButton';
 import Header from '../../components/Header/Header';
 import Footer from '../../components/Footer/Footer';
 import './AddMemory.css';
 
 function AddMemory() {
+  const { id } = useParams();
+const navigate = useNavigate();
+
+const isEditing = Boolean(id);
     const [memoryType, setMemoryType] = useState('PICTURE');
     const [feeling, setFeeling] = useState('');
 
@@ -41,6 +46,32 @@ function AddMemory() {
 };
 
 useEffect(() => {
+    if (id) {
+        const fetchMemory = async () => {
+            try {
+                const memory = await getMemoryById(id);
+
+                setMemoryType(memory.memoryType);
+                setFeeling(memory.feeling);
+
+                setData({
+                    title: memory.title,
+                    date: memory.date,
+                    description: memory.description,
+                    imageUrl: memory.imageUrl || '',
+                    image: null
+                });
+
+            } catch (error) {
+                console.error('Error fetching memory:', error);
+            }
+        };
+
+        fetchMemory();
+    }
+}, [id]);
+
+useEffect(() => {
   if (!data.image){
     setImagePreview('');
     return;
@@ -53,32 +84,37 @@ useEffect(() => {
 
 
     const handleSubmit = async (event) => {
-        event.preventDefault();
+    event.preventDefault();
 
-        const emotions = {
-            Happy: '😊',
-            Sad: '😢',
-            Excited: '🤩',
-            Proud: '💪'
-        };
+    const emotions = {
+        Happy: '😊',
+        Sad: '😢',
+        Excited: '🤩',
+        Proud: '💪'
+    };
 
-        const newMemory = {
-            title: data.title,
-            date: data.date,
-            description: data.description,
-            imageUrl: memoryType === 'PICTURE' ? data.imageUrl : '',
-            feeling: feeling,
-            emotion: emotions[feeling],
-            memoryType: memoryType,
-            idFavorite: false
-        };
+    const updatedMemory = {
+        title: data.title,
+        date: data.date,
+        description: data.description,
+        imageUrl: data.imageUrl,
+        feeling: feeling,
+        emotion: emotions[feeling],
+        memoryType: memoryType
+    };
 
-        try {
-           if (memoryType === 'PICTURE') {
-    await addMemoryWithImage(newMemory, data.image);
-} else {
-    await addMemory(newMemory);
-}
+    try {
+        if (isEditing) {
+            await updateMemory(id, updatedMemory, data.image);
+            alert('Memory updated successfully! 💕');
+            navigate('/pictures');
+
+        } else {
+            if (memoryType === 'PICTURE') {
+                await addMemoryWithImage(updatedMemory, data.image);
+            } else {
+                await addMemory(updatedMemory);
+            }
 
             alert('Memory saved successfully! 💕');
 
@@ -91,13 +127,13 @@ useEffect(() => {
             });
 
             setFeeling('');
-
-        } catch (error) {
-            console.error('Error saving memory:', error);
-            alert('Unable to save memory. Please try again.');
         }
-    };
 
+    } catch (error) {
+        console.error('Error saving memory:', error);
+        alert('Unable to save memory. Please try again.');
+    }
+};
 
     return (
         <div className="add-memory-page">
@@ -106,7 +142,11 @@ useEffect(() => {
             </div>
 
             <div className="add-memory-main">
-                <h2><em>Preserve a memory that matters 💕</em></h2>
+                <h2><em>
+        {isEditing
+            ? 'Edit your memory 💕'
+            : 'Preserve a memory that matters 💕'}
+    </em></h2>
 
                 <form className="add-memory-form" onSubmit={handleSubmit}>
 
@@ -164,20 +204,23 @@ useEffect(() => {
             type="file"
             accept="image/*"
             onChange={handleImageChange}
-            required
+           required={!isEditing}
         />
 
-        {imagePreview && (
-            <div className="image-preview">
-                <p>Picture preview:</p>
+        {(imagePreview || data.imageUrl) && (
+    <div className="image-preview">
+        <p>{imagePreview ? 'New picture preview:' : 'Current picture:'}</p>
 
-                <img
-                    src={imagePreview}
-                    alt="Selected memory"
-                    width="200"
-                />
-            </div>
-        )}
+        <img
+            src={
+                imagePreview ||
+                `http://localhost:8080${data.imageUrl}`
+            }
+            alt="Memory preview"
+            width="200"
+        />
+    </div>
+)}
     </>
 )}
                     <br/><br/>
@@ -235,7 +278,9 @@ useEffect(() => {
                         />
                     </div><br/>
 
-                    <button type="submit">Save Memory 💗</button>
+                    <button type="submit">
+    {isEditing ? 'Update Memory 💗' : 'Save Memory 💗'}
+</button>
 
                 </form>
             </div>
