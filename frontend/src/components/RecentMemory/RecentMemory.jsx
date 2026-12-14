@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect } from "react";
 import "./RecentMemory.css";
-import { getAllMemories } from "../../services/memoryDetailsService";
+import { getAllMemories, toggleFavorite } from "../../services/memoryDetailsService";
 
 function RecentMemory() {
     const [memories, setMemories] = useState([]);
@@ -24,7 +24,24 @@ function RecentMemory() {
         fetchMemories();
     }, []);
 
-    const recentMemories = memories.slice(0, 5);
+    const handleFavoriteToggle = async (id) => {
+    try {
+        const updatedMemory = await toggleFavorite(id);
+
+        setMemories((previousMemories) =>
+            previousMemories.map((memory) =>
+                memory.id === id ? updatedMemory : memory
+            )
+        );
+
+    } catch (error) {
+        console.error("Error updating favorite:", error);
+    }
+};
+
+    const recentMemories = [...memories]
+    .sort((a, b) => new Date(b.date) - new Date(a.date))
+    .slice(0, 4);
 
     if (loading) {
         return <p>Loading memories...</p>;
@@ -66,6 +83,13 @@ function RecentMemory() {
                         </div>
 
                         <p>{memory.date}</p>
+
+                          <button
+    onClick={() => handleFavoriteToggle(memory.id)}
+    className="favorite-button"
+>
+    {memory.favorite ? "❤️" : "♡"}
+</button>
                     </div>
                 </div>
             ))}

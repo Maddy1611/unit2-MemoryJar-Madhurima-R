@@ -3,7 +3,7 @@ import Header from '../../components/Header/Header';
 import Footer from '../../components/Footer/Footer';
 import "./Milestones.css"
 import Button from '../../components/Buttons/Button';
-import { getAllMemories, deleteMemory } from '../../services/memoryDetailsService'
+import { getAllMemories, deleteMemory, toggleFavorite } from '../../services/memoryDetailsService'
 
 function Milestones() {
   const [milestones, setMilestones] = useState([]);
@@ -27,6 +27,22 @@ useEffect(() => {
     fetchMilestones();
 
 }, []);
+
+ const handleFavoriteToggle = async (id) => {
+    try {
+        const updatedMemory = await toggleFavorite(id);
+
+        setMilestones((previousMilestones) =>
+            previousMilestones.map((milestone) =>
+                milestone.id === id ? updatedMemory : milestone
+            )
+        );
+
+    } catch (error) {
+        console.error("Error updating favorite:", error);
+    }
+};
+  
 
   const handleDelete = async (id) => {
     try {
@@ -61,6 +77,12 @@ useEffect(() => {
             handleDelete(milestone.id)}>
               Delete
           </Button>
+           <button
+    onClick={() => handleFavoriteToggle(milestone.id)}
+    className="favorite-button"
+>
+    {milestone.favorite ? "❤️" : "♡"}
+</button>
           </div>
         ))
       )}

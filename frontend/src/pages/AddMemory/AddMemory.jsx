@@ -111,7 +111,7 @@ useEffect(() => {
                 <form className="add-memory-form" onSubmit={handleSubmit}>
 
                     <label htmlFor="memoryType">
-                        What type of memory would you like to add?
+                        What type of memory would you like to add? 
                     </label>
 
                     <select
@@ -140,9 +140,9 @@ useEffect(() => {
                         type="text"
                         value={data.title}
                         onChange={handleChange}
-                        placeholder="Give your memory a name"
+                        placeholder="Give your memory name"
                         required
-                    /> <br/>
+                    /> <br/> <br/>
 
                     <label htmlFor="date">Date:</label>
                     <input
@@ -152,7 +152,7 @@ useEffect(() => {
                         value={data.date}
                         onChange={handleChange}
                         required
-                    /> <br/>
+                    /> <br/><br/>
 
                     {memoryType === 'PICTURE' && (
     <>
@@ -180,11 +180,11 @@ useEffect(() => {
         )}
     </>
 )}
-                    <br/>
+                    <br/><br/>
 
                     <label htmlFor="description">
                         {memoryType === 'PICTURE'
-                            ? 'Description:'
+                            ? 'Description: '
                             : memoryType === 'THOUGHT'
                                 ? 'Write your thoughts:'
                                 : 'Describe your milestone:'}
@@ -233,7 +233,7 @@ useEffect(() => {
                             selectedFeeling={feeling}
                             setSelectedFeeling={setFeeling}
                         />
-                    </div>
+                    </div><br/>
 
                     <button type="submit">Save Memory 💗</button>
 
