@@ -8,6 +8,8 @@ import com.memoryjar.backend.services.AuthService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -24,10 +26,26 @@ public class AuthController {
         return new ResponseEntity<>(userResponse, HttpStatus.CREATED);
     }
 
+
     @PostMapping("/login")
-    public ResponseEntity<UserResponse> login(@Valid @RequestBody LoginRequest request) {
-        UserResponse userResponse = authService.login(request);
+    public ResponseEntity<UserResponse> login(
+            @Valid @RequestBody LoginRequest request,
+            HttpServletRequest httpRequest,
+            HttpServletResponse httpResponse) {
+
+        UserResponse userResponse =
+                authService.login(request, httpRequest, httpResponse);
+
         return ResponseEntity.ok(userResponse);
+    }
+    @PostMapping("/logout")
+    public ResponseEntity<String> logout(HttpServletRequest request) {
+
+        if (request.getSession(false) != null) {
+            request.getSession(false).invalidate();
+        }
+
+        return ResponseEntity.ok("Logged out successfully");
     }
 
 }

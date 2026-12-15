@@ -16,6 +16,8 @@ import AboutUs from './pages/AboutUs/AboutUs'
 import ContactUs from './pages/ContactUs/ContactUs'
 import Favorites from './pages/Favorites/Favorites';
 import MemoryDetails from './pages/MemoryDetails/MemoryDetails';
+import Register from './pages/Auth/Register'
+import Login from './pages/Auth/Login'
 
 function App() {
   const[pictures, setPictures] = useState(picturesData);
@@ -43,6 +45,8 @@ function App() {
 
   return (
     <Routes>
+    <Route path="/register" element={<Register />} />
+    <Route path="/login" element={<Login />} />
     <Route path="/" element={<Homepage/>}/>
     <Route path="add-memory" element={<AddMemory/>}/>
     <Route path="add-pictures" element={<AddPictures addPicture={addPicture}/>}/>

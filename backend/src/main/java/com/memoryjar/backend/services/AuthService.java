@@ -8,10 +8,16 @@ import com.memoryjar.backend.models.MemoryUser;
 import com.memoryjar.backend.repositories.MemoryUserRepository;
 import com.memoryjar.backend.models.MemorySpace;
 import com.memoryjar.backend.repositories.MemorySpaceRepository;
-
-
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import jakarta.servlet.http.HttpServletResponse;
 import java.time.LocalDate;
 
 @Service
@@ -20,13 +26,16 @@ public class AuthService {
     private final MemoryUserRepository memoryUserRepository;
     private final MemorySpaceRepository memorySpaceRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AuthenticationManager authenticationManager;
 
     public AuthService(MemoryUserRepository memoryUserRepository,
                        MemorySpaceRepository memorySpaceRepository,
-                       PasswordEncoder passwordEncoder) {
+                       PasswordEncoder passwordEncoder,
+                       AuthenticationManager authenticationManager) {
         this.memoryUserRepository = memoryUserRepository;
         this.memorySpaceRepository = memorySpaceRepository;
         this.passwordEncoder = passwordEncoder;
+        this.authenticationManager = authenticationManager;
     }
 
     // Register a new user
@@ -58,17 +67,32 @@ public class AuthService {
                 savedUser.getEmail()
         );
     }
-
     // Login an existing user
-    public UserResponse login(LoginRequest request) {
+    public UserResponse login(LoginRequest request, HttpServletRequest httpRequest,HttpServletResponse httpResponse) {
+
+        Authentication authentication = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(
+                        request.getEmail(),
+                        request.getPassword()
+                )
+        );
+
+        SecurityContext securityContext = SecurityContextHolder.createEmptyContext();
+        securityContext.setAuthentication(authentication);
+        SecurityContextHolder.setContext(securityContext);
+
+        HttpSessionSecurityContextRepository contextRepository =
+                new HttpSessionSecurityContextRepository();
+
+        contextRepository.saveContext(
+                securityContext,
+                httpRequest,
+                httpResponse
+        );
 
         MemoryUser user = memoryUserRepository.findByEmail(request.getEmail())
                 .orElseThrow(() ->
                         new IllegalArgumentException("Invalid email or password"));
-
-        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new IllegalArgumentException("Invalid email or password");
-        }
 
         return new UserResponse(
                 user.getId(),
