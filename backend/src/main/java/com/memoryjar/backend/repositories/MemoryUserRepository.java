@@ -9,4 +9,5 @@ import java.util.Optional;
 @Repository
 public interface MemoryUserRepository extends JpaRepository<MemoryUser, Long> {
     Optional<MemoryUser> findByEmail(String email);
+    Boolean existsByEmail(String email);
 }
