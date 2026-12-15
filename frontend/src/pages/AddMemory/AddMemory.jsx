@@ -1,22 +1,22 @@
 
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router';
-import {addMemory, addMemoryWithImage, getMemoryById,  updateMemory} from "../../services/memoryDetailsService.js";
+import { addMemory, addMemoryWithImage, getMemoryById, updateMemory } from "../../services/memoryDetailsService.js";
 import FeelingsButton from '../../components/Buttons/FeelingsButton';
 import Header from '../../components/Header/Header';
 import Footer from '../../components/Footer/Footer';
 import './AddMemory.css';
 
 function AddMemory() {
-  const { id } = useParams();
-const navigate = useNavigate();
+    const { id } = useParams();
+    const navigate = useNavigate();
 
-const isEditing = Boolean(id);
+    const isEditing = Boolean(id);
     const [memoryType, setMemoryType] = useState('PICTURE');
     const [feeling, setFeeling] = useState('');
     const [message, setMessage] = useState('');
     const [messageType, setMessageType] = useState('');
-
+    const [errors, setErrors] = useState({});
     const [data, setData] = useState({
         title: '',
         date: '',
@@ -34,114 +34,164 @@ const isEditing = Boolean(id);
             ...prevData,
             [name]: value
         }));
+
+        setErrors((prevErrors) => ({
+            ...prevErrors,
+            [name]: ''
+        }));
     };
 
     const handleImageChange = (event) => {
-    const file = event.target.files[0];
+        const file = event.target.files[0];
 
-    if (file) {
-        setData((prevData) => ({
-            ...prevData,
-            image: file
+        if (file) {
+            setData((prevData) => ({
+                ...prevData,
+                image: file
+            }));
+
+            setErrors((prevErrors) => ({
+                ...prevErrors,
+                image: ''
+            }));
+        }
+    };
+
+    const handleFeelingChange = (selectedFeeling) => {
+        setFeeling(selectedFeeling);
+
+        setErrors((prevErrors) => ({
+            ...prevErrors,
+            feeling: ''
         }));
-    }
-};
+    };
 
-useEffect(() => {
-    if (id) {
-        const fetchMemory = async () => {
-            try {
-                const memory = await getMemoryById(id);
+    useEffect(() => {
+        if (id) {
+            const fetchMemory = async () => {
+                try {
+                    const memory = await getMemoryById(id);
 
-                setMemoryType(memory.memoryType);
-                setFeeling(memory.feeling);
+                    setMemoryType(memory.memoryType);
+                    setFeeling(memory.feeling);
+
+                    setData({
+                        title: memory.title,
+                        date: memory.date,
+                        description: memory.description,
+                        imageUrl: memory.imageUrl || '',
+                        image: null
+                    });
+
+                } catch (error) {
+                    console.error('Error fetching memory:', error);
+                }
+            };
+
+            fetchMemory();
+        }
+    }, [id]);
+
+    useEffect(() => {
+        if (!data.image) {
+            setImagePreview('');
+            return;
+        }
+
+        const imageUrl = URL.createObjectURL(data.image);
+        setImagePreview(imageUrl);
+        return () => URL.revokeObjectURL(imageUrl);
+    }, [data.image]);
+
+    const validateForm = () => {
+        const newErrors = {};
+
+        if (!data.title.trim()) {
+            newErrors.title = "Please enter a memory title.";
+        }
+
+        if (!data.date) {
+            newErrors.date = "Please select a date.";
+        }
+
+        if (!data.description.trim()) {
+            newErrors.description = "Please enter a description.";
+        }
+
+        if (memoryType === 'PICTURE' && !isEditing && !data.image) {
+            newErrors.image = "Please upload a picture.";
+        }
+
+        if (!feeling) {
+            newErrors.feeling = "Please select how you are feeling.";
+        }
+
+        setErrors(newErrors);
+
+        return Object.keys(newErrors).length === 0;
+    };
+
+    const handleSubmit = async (event) => {
+        event.preventDefault();
+
+        setMessage('');
+        setMessageType('');
+        setErrors({});
+
+        if (!validateForm()) {
+            return;
+        }
+
+        const emotions = {
+            Happy: '😊',
+            Sad: '😢',
+            Excited: '🤩',
+            Proud: '💪'
+        };
+
+        const updatedMemory = {
+            title: data.title,
+            date: data.date,
+            description: data.description,
+            imageUrl: data.imageUrl,
+            feeling: feeling,
+            emotion: emotions[feeling],
+            memoryType: memoryType
+        };
+
+        try {
+            if (isEditing) {
+                await updateMemory(id, updatedMemory, data.image);
+                navigate('/pictures');
+
+            } else {
+                if (memoryType === 'PICTURE') {
+                    await addMemoryWithImage(updatedMemory, data.image);
+                } else {
+                    await addMemory(updatedMemory);
+                }
+
+                setMessage('Memory saved successfully! 💕');
+                setMessageType('success');
 
                 setData({
-                    title: memory.title,
-                    date: memory.date,
-                    description: memory.description,
-                    imageUrl: memory.imageUrl || '',
+                    title: '',
+                    date: '',
+                    description: '',
+                    imageUrl: '',
                     image: null
                 });
 
-            } catch (error) {
-                console.error('Error fetching memory:', error);
-            }
-        };
-
-        fetchMemory();
-    }
-}, [id]);
-
-useEffect(() => {
-  if (!data.image){
-    setImagePreview('');
-    return;
-  }
-
-  const imageUrl = URL.createObjectURL(data.image);
-  setImagePreview(imageUrl);
-  return() => URL.revokeObjectURL(imageUrl);
-}, [data.image]);
-
-
-   
-const handleSubmit = async (event) => {
-    event.preventDefault();
-
-    setMessage('');
-    setMessageType('');
-
-    const emotions = {
-        Happy: '😊',
-        Sad: '😢',
-        Excited: '🤩',
-        Proud: '💪'
-    };
-
-    const updatedMemory = {
-        title: data.title,
-        date: data.date,
-        description: data.description,
-        imageUrl: data.imageUrl,
-        feeling: feeling,
-        emotion: emotions[feeling],
-        memoryType: memoryType
-    };
-
-    try {
-        if (isEditing) {
-            await updateMemory(id, updatedMemory, data.image);
-            navigate('/pictures');
-
-        } else {
-            if (memoryType === 'PICTURE') {
-                await addMemoryWithImage(updatedMemory, data.image);
-            } else {
-                await addMemory(updatedMemory);
+                setFeeling('');
             }
 
-            setMessage('Memory saved successfully! 💕');
-            setMessageType('success');
+        } catch (error) {
+            console.error('Error saving memory:', error);
 
-            setData({
-                title: '',
-                date: '',
-                description: '',
-                imageUrl: '',
-                image: null
-            });
-
-            setFeeling('');
+            setMessage('Unable to save memory. Please try again.');
+            setMessageType('error');
         }
-
-    } catch (error) {
-        console.error('Error saving memory:', error);
-
-        setMessage('Unable to save memory. Please try again.');
-        setMessageType('error');
-    }
-};
+    };
 
     return (
         <div className="add-memory-page">
@@ -151,21 +201,21 @@ const handleSubmit = async (event) => {
 
             <div className="add-memory-main">
                 <h2><em>
-        {isEditing
-            ? 'Edit your memory 💕'
-            : 'Preserve a memory that matters 💕'}
-    </em></h2>
+                    {isEditing
+                        ? 'Edit your memory 💕'
+                        : 'Preserve a memory that matters 💕'}
+                </em></h2>
 
 
-{message && (
-    <p className={`form-message ${messageType}`}>
-        {message}
-    </p>
-)}
-                <form className="add-memory-form" onSubmit={handleSubmit}>
+                {message && (
+                    <p className={`form-message ${messageType}`}>
+                        {message}
+                    </p>
+                )}
+                <form className="add-memory-form" onSubmit={handleSubmit} noValidate>
 
                     <label htmlFor="memoryType">
-                        What type of memory would you like to add? 
+                        What type of memory would you like to add?
                     </label>
 
                     <select
@@ -180,12 +230,15 @@ const handleSubmit = async (event) => {
                                 imageUrl: '',
                                 image: null
                             });
+
+                            setFeeling('');
+                            setErrors({});
                         }}
                     >
                         <option value="PICTURE">📸 Picture</option>
                         <option value="THOUGHT">💭 Thought</option>
                         <option value="MILESTONE">🌱 Milestone</option>
-                    </select> <br/> <br/>
+                    </select> <br /> <br />
 
                     <label htmlFor="title">Title:</label>
                     <input
@@ -194,9 +247,15 @@ const handleSubmit = async (event) => {
                         type="text"
                         value={data.title}
                         onChange={handleChange}
-                        placeholder="Give your memory name"
-                        required
-                    /> <br/> <br/>
+                        aria-invalid={!!errors.title}
+                        aria-describedby="title-error"
+                    />
+
+                    {errors.title && (
+                        <p id="title-error" className="error-message" role="alert">
+                            {errors.title}
+                        </p>
+                    )}<br /> <br />
 
                     <label htmlFor="date">Date:</label>
                     <input
@@ -205,39 +264,53 @@ const handleSubmit = async (event) => {
                         type="date"
                         value={data.date}
                         onChange={handleChange}
-                        required
-                    /> <br/><br/>
+                        aria-invalid={!!errors.date}
+                        aria-describedby="date-error"
+                    />
+
+                    {errors.date && (
+                        <p id="date-error" className="error-message" role="alert">
+                            {errors.date}
+                        </p>
+                    )}
+                    <br /><br />
 
                     {memoryType === 'PICTURE' && (
-    <>
-        <label htmlFor="image">Add a picture:</label>
+                        <>
+                            <label htmlFor="image">Add a picture:</label>
 
-        <input
-            id="image"
-            name="image"
-            type="file"
-            accept="image/*"
-            onChange={handleImageChange}
-           required={!isEditing}
-        />
+                            <input
+                                id="image"
+                                name="image"
+                                type="file"
+                                accept="image/*"
+                                onChange={handleImageChange}
+                                required={!isEditing}
+                            />
 
-        {(imagePreview || data.imageUrl) && (
-    <div className="image-preview">
-        <p>{imagePreview ? 'New picture preview:' : 'Current picture:'}</p>
+                            {errors.image && (
+                                <p className="error-message" role="alert">
+                                    {errors.image}
+                                </p>
+                            )}
 
-        <img
-            src={
-                imagePreview ||
-                `http://localhost:8080${data.imageUrl}`
-            }
-            alt="Memory preview"
-            width="200"
-        />
-    </div>
-)}
-    </>
-)}
-                    <br/><br/>
+                            {(imagePreview || data.imageUrl) && (
+                                <div className="image-preview">
+                                    <p>{imagePreview ? 'New picture preview:' : 'Current picture:'}</p>
+
+                                    <img
+                                        src={
+                                            imagePreview ||
+                                            `http://localhost:8080${data.imageUrl}`
+                                        }
+                                        alt="Memory preview"
+                                        width="200"
+                                    />
+                                </div>
+                            )}
+                        </>
+                    )}
+                    <br /><br />
 
                     <label htmlFor="description">
                         {memoryType === 'PICTURE'
@@ -258,7 +331,7 @@ const handleSubmit = async (event) => {
                                 : 'Tell us about this special memory...'
                         }
                         required
-                    /> <br/>
+                    /> <br />
 
                     <h4>How are you feeling?</h4>
 
@@ -267,34 +340,40 @@ const handleSubmit = async (event) => {
                             feeling="Happy"
                             emoji="😊"
                             selectedFeeling={feeling}
-                            setSelectedFeeling={setFeeling}
+                            setSelectedFeeling={handleFeelingChange}
                         />
 
                         <FeelingsButton
                             feeling="Sad"
                             emoji="😢"
                             selectedFeeling={feeling}
-                            setSelectedFeeling={setFeeling}
+                            setSelectedFeeling={handleFeelingChange}
                         />
 
                         <FeelingsButton
                             feeling="Excited"
                             emoji="🤩"
                             selectedFeeling={feeling}
-                            setSelectedFeeling={setFeeling}
+                            setSelectedFeeling={handleFeelingChange}
                         />
 
                         <FeelingsButton
                             feeling="Proud"
                             emoji="💪"
                             selectedFeeling={feeling}
-                            setSelectedFeeling={setFeeling}
+                            setSelectedFeeling={handleFeelingChange}
                         />
-                    </div><br/>
+
+                        {errors.feeling && (
+                            <p className="error-message" role="alert">
+                                {errors.feeling}
+                            </p>
+                        )}
+                    </div><br />
 
                     <button type="submit">
-    {isEditing ? 'Update Memory 💗' : 'Save Memory 💗'}
-</button>
+                        {isEditing ? 'Update Memory 💗' : 'Save Memory 💗'}
+                    </button>
 
                 </form>
             </div>
@@ -304,5 +383,5 @@ const handleSubmit = async (event) => {
             </div>
         </div>
     );
-  }
+}
 export default AddMemory;
