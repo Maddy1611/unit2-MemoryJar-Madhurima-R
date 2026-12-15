@@ -14,6 +14,8 @@ const navigate = useNavigate();
 const isEditing = Boolean(id);
     const [memoryType, setMemoryType] = useState('PICTURE');
     const [feeling, setFeeling] = useState('');
+    const [message, setMessage] = useState('');
+    const [messageType, setMessageType] = useState('');
 
     const [data, setData] = useState({
         title: '',
@@ -83,8 +85,12 @@ useEffect(() => {
 }, [data.image]);
 
 
-    const handleSubmit = async (event) => {
+   
+const handleSubmit = async (event) => {
     event.preventDefault();
+
+    setMessage('');
+    setMessageType('');
 
     const emotions = {
         Happy: '😊',
@@ -106,7 +112,6 @@ useEffect(() => {
     try {
         if (isEditing) {
             await updateMemory(id, updatedMemory, data.image);
-            alert('Memory updated successfully! 💕');
             navigate('/pictures');
 
         } else {
@@ -116,7 +121,8 @@ useEffect(() => {
                 await addMemory(updatedMemory);
             }
 
-            alert('Memory saved successfully! 💕');
+            setMessage('Memory saved successfully! 💕');
+            setMessageType('success');
 
             setData({
                 title: '',
@@ -131,7 +137,9 @@ useEffect(() => {
 
     } catch (error) {
         console.error('Error saving memory:', error);
-        alert('Unable to save memory. Please try again.');
+
+        setMessage('Unable to save memory. Please try again.');
+        setMessageType('error');
     }
 };
 
@@ -148,6 +156,12 @@ useEffect(() => {
             : 'Preserve a memory that matters 💕'}
     </em></h2>
 
+
+{message && (
+    <p className={`form-message ${messageType}`}>
+        {message}
+    </p>
+)}
                 <form className="add-memory-form" onSubmit={handleSubmit}>
 
                     <label htmlFor="memoryType">
