@@ -1,5 +1,9 @@
+<<<<<<< HEAD
 
 import { useState, useEffect } from 'react'
+=======
+import { useState, useEffect} from 'react'
+>>>>>>> final-testing-cleanup
 import { Routes, Route, useNavigate } from 'react-router'
 import './App.css'
 import Homepage from './pages/Homepage/Homepage'
@@ -19,11 +23,18 @@ import Login from './pages/Auth/Login'
 
 function App() {
   const navigate = useNavigate();
+<<<<<<< HEAD
 
   const [pictures, setPictures] = useState(picturesData);
   const [thoughts, setThoughts] = useState(thoughtsData);
   const [milestones, setMilestones] = useState(milestonesData);
 
+=======
+  const[pictures, setPictures] = useState(picturesData);
+  const[thoughts, setThoughts] = useState(thoughtsData);
+  const[milestones, setMilestones] = useState(milestonesData);
+  
+>>>>>>> final-testing-cleanup
   const [user, setUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
 
@@ -71,6 +82,7 @@ function App() {
     }
   };
 
+<<<<<<< HEAD
   const addPicture = (newPicture) => {
     setPictures((prevPictures) => [
       ...prevPictures,
@@ -92,6 +104,8 @@ function App() {
     ]);
   };
 
+=======
+>>>>>>> final-testing-cleanup
   return (
     <Routes>
       <Route path="/register" element={<Register />} />
