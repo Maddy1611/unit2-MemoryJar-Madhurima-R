@@ -6,19 +6,26 @@ import com.memoryjar.backend.dto.request.LoginRequest;
 import com.memoryjar.backend.dto.response.UserResponse;
 import com.memoryjar.backend.models.MemoryUser;
 import com.memoryjar.backend.repositories.MemoryUserRepository;
+import com.memoryjar.backend.models.MemorySpace;
+import com.memoryjar.backend.repositories.MemorySpaceRepository;
+
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import java.time.LocalDate;
 
 @Service
 public class AuthService {
 
     private final MemoryUserRepository memoryUserRepository;
+    private final MemorySpaceRepository memorySpaceRepository;
     private final PasswordEncoder passwordEncoder;
 
     public AuthService(MemoryUserRepository memoryUserRepository,
+                       MemorySpaceRepository memorySpaceRepository,
                        PasswordEncoder passwordEncoder) {
         this.memoryUserRepository = memoryUserRepository;
+        this.memorySpaceRepository = memorySpaceRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -37,6 +44,13 @@ public class AuthService {
         user.setRole("USER");
 
         MemoryUser savedUser = memoryUserRepository.save(user);
+
+        MemorySpace memorySpace = new MemorySpace();
+        memorySpace.setName(savedUser.getUsername() + "'s Memory Space");
+        memorySpace.setCreatedAt(LocalDate.now());
+        savedUser.addMemorySpace(memorySpace);
+        memorySpaceRepository.save(memorySpace);
+
 
         return new UserResponse(
                 savedUser.getId(),

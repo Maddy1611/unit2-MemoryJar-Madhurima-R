@@ -85,4 +85,10 @@ public class MemoryUser {
         this.memorySpaces = memorySpaces;
     }
 
+    public void addMemorySpace(MemorySpace memorySpace) {
+        memorySpaces.add(memorySpace);
+        memorySpace.setMemoryUser(this);
+    }
+
+
 }
