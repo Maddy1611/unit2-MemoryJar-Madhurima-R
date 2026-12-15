@@ -333,7 +333,7 @@ function AddMemory() {
                         required
                     /> <br />
 
-                    <h4>How are you feeling?</h4>
+                    <h3>How are you feeling?</h3>
 
                     <div className="feelings-button">
                         <FeelingsButton
