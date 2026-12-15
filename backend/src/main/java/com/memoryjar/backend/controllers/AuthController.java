@@ -38,6 +38,17 @@ public class AuthController {
 
         return ResponseEntity.ok(userResponse);
     }
+
+    @GetMapping("/me")
+    public ResponseEntity<UserResponse> getCurrentUser(
+            org.springframework.security.core.Authentication authentication) {
+
+        UserResponse userResponse =
+                authService.getCurrentUser(authentication.getName());
+
+        return ResponseEntity.ok(userResponse);
+    }
+
     @PostMapping("/logout")
     public ResponseEntity<String> logout(HttpServletRequest request) {
 

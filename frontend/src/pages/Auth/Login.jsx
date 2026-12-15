@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
-const Login = () => {
+const Login = ({onLogin}) => {
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -24,6 +24,7 @@ const Login = () => {
                 "http://localhost:8080/api/auth/login",
                 {
                     method: "POST",
+                    credentials: "include",
                     headers: {
                         "Content-Type": "application/json"
                     },
@@ -44,7 +45,21 @@ const Login = () => {
                 );
             }
 
-            navigate("/");
+            const userResponse = await fetch(
+    "http://localhost:8080/api/auth/me",
+    {
+        credentials: "include"
+    }
+);
+
+if (!userResponse.ok) {
+    throw new Error("Could not retrieve logged-in user");
+}
+
+const userData = await userResponse.json();
+
+onLogin(userData);
+navigate("/", { replace: true });
 
         } catch (err) {
             setError(err.message);

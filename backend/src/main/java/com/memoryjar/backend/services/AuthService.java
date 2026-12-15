@@ -99,5 +99,18 @@ public class AuthService {
                 user.getUsername(),
                 user.getEmail()
         );
+        }
+    // Get the currently logged-in user
+    public UserResponse getCurrentUser(String email) {
+
+        MemoryUser user = memoryUserRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("User not found"));
+
+        return new UserResponse(
+                user.getId(),
+                user.getUsername(),
+                user.getEmail()
+        );
     }
 }

@@ -1,7 +1,9 @@
 const API_URL = 'http://localhost:8080/api/memory-details';
 
 export const getAllMemories = async () => {
-    const response = await fetch(API_URL);
+    const response = await fetch(API_URL, {
+    credentials: "include"
+});
 
     if (!response.ok) {
         throw new Error("Failed to fetch memories");
@@ -11,7 +13,9 @@ export const getAllMemories = async () => {
 };
 
 export const getMemoryById = async (id) => {
-    const response = await fetch(`${API_URL}/${id}`);
+    const response = await fetch(`${API_URL}/${id}`, {
+    credentials: "include"
+});
 
     if (!response.ok) {
         throw new Error("Failed to fetch memory");
@@ -23,6 +27,7 @@ export const getMemoryById = async (id) => {
 export const addMemory = async (memory) => {
     const response = await fetch(API_URL, {
         method: "POST",
+         credentials: "include",
         headers: {
             "Content-Type": "application/json",
         },
@@ -39,6 +44,7 @@ export const addMemory = async (memory) => {
 export const updateMemory = async (id, memory) => {
     const response = await fetch(`${API_URL}/${id}`, {
         method: "PUT",
+        credentials: "include",
         headers: {
             "Content-Type": "application/json",
         },
@@ -55,6 +61,7 @@ export const updateMemory = async (id, memory) => {
 export const deleteMemory = async (id) => {
     const response = await fetch(`${API_URL}/${id}`, {
         method: "DELETE",
+        credentials: "include"
     });
 
     if (!response.ok) {
@@ -78,6 +85,7 @@ export const addMemoryWithImage = async (memory, image) => {
 
     const response = await fetch(`${API_URL}/upload`, {
         method: "POST",
+        credentials: "include",
         body: formData
     });
 
@@ -90,7 +98,8 @@ export const addMemoryWithImage = async (memory, image) => {
 
 export const toggleFavorite = async (id) => {
     const response = await fetch (`${API_URL}/${id}/favorite`, {
-        method: "PATCH"
+        method: "PATCH",
+         credentials: "include"
     });
     if (!response.ok){
         throw new Error ("Failed to update favorite status");

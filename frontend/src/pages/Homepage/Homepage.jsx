@@ -5,7 +5,7 @@ import Footer from "../../components/Footer/Footer"
 import Dashboard from '../../components/Dashboard/Dashboard'
 import Navigation from '../../components/Navigation/Navigation'
 
-function Homepage() {
+function Homepage({isAuthenticated, onLogout}) {
   return (
     <div className='homepage'>
  <div className='header-box'>
@@ -14,7 +14,10 @@ function Homepage() {
   
     <div className='main-layout'>
     <div className='navigation-box'>
-       <Navigation />
+       <Navigation 
+        isAuthenticated={isAuthenticated}
+    onLogout={onLogout}
+       />
     </div>
     <div className='dashboard-box'>
        <Dashboard />
