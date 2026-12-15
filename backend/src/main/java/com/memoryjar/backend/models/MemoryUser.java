@@ -4,19 +4,28 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.Column;
+
 import java.util.List;
 import java.util.ArrayList;
-import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 @Entity
 public class MemoryUser {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String username;
+
+    @Column(nullable = false, unique = true)
     private String email;
     private String password;
+    private String role = "USER";
+
+    @OneToMany (mappedBy = "memoryUser") //One user can have many memory spaces
+    @JsonManagedReference("user-memorySpaces")
+    private List<MemorySpace> memorySpaces = new ArrayList<MemorySpace>();
 
     public MemoryUser() {
     }
@@ -60,7 +69,26 @@ public class MemoryUser {
         this.password = password;
     }
 
-    @OneToMany (mappedBy = "memoryUser") //One user can have many memory spaces
-    @JsonManagedReference("user-memorySpaces")
-    private List<MemorySpace> memorySpaces = new ArrayList<MemorySpace>();
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
+    }
+
+    public List<MemorySpace> getMemorySpaces() {
+        return memorySpaces;
+    }
+
+    public void setMemorySpaces(List<MemorySpace> memorySpaces) {
+        this.memorySpaces = memorySpaces;
+    }
+
+    public void addMemorySpace(MemorySpace memorySpace) {
+        memorySpaces.add(memorySpace);
+        memorySpace.setMemoryUser(this);
+    }
+
+
 }

@@ -26,7 +26,7 @@ public class MemorySpace {
     }
 
     @ManyToOne
-    @JoinColumn(name = "user_id")
+    @JoinColumn(name = "user_id", nullable = false)
     @JsonBackReference("user-memorySpaces")
     private MemoryUser memoryUser;
 
